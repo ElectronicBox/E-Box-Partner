@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>E.Box Partner</title>
+<style>
+  :root{
+    --bg1:#0d0b1e; --bg2:#1a1440; --bg3:#251a5e;
+    --card:rgba(255,255,255,.045);
+    --border:rgba(255,255,255,.09);
+    --txt:#e9e7f4; --dim:#9a94b8;
+    --user1:#6a5cff; --user2:#9a6bff;
+    --girl1:#ff6ec4; --girl2:#7873f5;
+    --boy1:#36d1dc;  --boy2:#5b86e5;
+    --radius:18px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Segoe UI", Tahoma, "Vazirmatn", "Noto Naskh Arabic", sans-serif;
+    background:radial-gradient(1200px 800px at 20% -10%, var(--bg3), transparent 60%),
+               radial-gradient(1000px 700px at 110% 110%, #3d1a5e55, transparent 55%),
+               linear-gradient(160deg, var(--bg1), var(--bg2));
+    color:var(--txt);
+    display:flex; align-items:center; justify-content:center;
+    min-height:100vh; padding:14px;
+  }
+  .app{
+    width:100%; max-width:780px; height:min(94vh, 900px);
+    display:flex; flex-direction:column;
+    background:var(--card); border:1px solid var(--border);
+    border-radius:22px; overflow:hidden;
+    backdrop-filter:blur(14px);
+    box-shadow:0 24px 70px rgba(0,0,0,.5);
+  }
+  /* ---------- header ---------- */
+  header{
+    display:flex; align-items:center; gap:12px;
+    padding:14px 18px; border-bottom:1px solid var(--border);
+    background:rgba(255,255,255,.03);
+  }
+  .avatar{
+    width:42px; height:42px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:18px; color:#fff; flex:none;
+    background:linear-gradient(135deg,#555,#777);
+    box-shadow:0 4px 14px rgba(0,0,0,.35);
+  }
+  .avatar.girlfriend{background:linear-gradient(135deg,var(--girl1),var(--girl2))}
+  .avatar.boyfriend{background:linear-gradient(135deg,var(--boy1),var(--boy2))}
+  .avatar.sm{width:30px; height:30px; font-size:13px}
+  .head-info{flex:1; min-width:0}
+  .head-name{font-size:16px; font-weight:700; letter-spacing:.2px}
+  .head-status{font-size:12px; color:var(--dim); white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis}
+  .lang-badge{
+    font-size:12px; color:#fff; padding:4px 10px; border-radius:999px;
+    background:rgba(255,255,255,.09); border:1px solid var(--border);
+    max-width:130px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .icon-btn{
+    background:none; border:1px solid var(--border); color:var(--txt);
+    width:38px; height:38px; border-radius:50%; cursor:pointer; font-size:16px;
+    display:flex; align-items:center; justify-content:center; flex:none;
+    transition:background .15s;
+  }
+  .icon-btn:hover{background:rgba(255,255,255,.08)}
+  /* ---------- chat ---------- */
+  #chat{
+    flex:1; overflow-y:auto; padding:18px 16px 8px;
+    display:flex; flex-direction:column; gap:10px;
+    scroll-behavior:smooth;
+  }
+  #chat::-webkit-scrollbar{width:8px}
+  #chat::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12); border-radius:4px}
+  .row{display:flex; gap:8px; align-items:flex-end; max-width:100%}
+  .row.user{justify-content:flex-end}
+  .row.partner{justify-content:flex-start}
+  .bubble{
+    max-width:74%; padding:10px 14px; border-radius:var(--radius);
+    font-size:15px; line-height:1.6;
+    unicode-bidi:plaintext;            /* correct RTL/LTR mixing */
+    overflow-wrap:break-word; white-space:pre-wrap;
+    animation:pop .18s ease-out;
+  }
+  @keyframes pop{from{opacity:0; transform:translateY(6px) scale(.98)}
+                 to{opacity:1; transform:none}}
+  .row.user .bubble{
+    background:linear-gradient(135deg,var(--user1),var(--user2));
+    color:#fff; border-bottom-right-radius:6px;
+    box-shadow:0 6px 18px rgba(106,92,255,.35);
+  }
+  .row.partner .bubble{
+    background:rgba(255,255,255,.075); color:var(--txt);
+    border:1px solid var(--border); border-bottom-left-radius:6px;
+  }
+  .msg-sys{align-self:center; max-width:85%;}
+  .msg-sys .bubble{
+    background:rgba(255,255,255,.05); border:1px dashed var(--border);
+    color:var(--dim); font-size:13.5px; text-align:center; border-radius:14px;
+  }
+  .msg-crisis .bubble{
+    background:rgba(255,150,80,.09); border:1px solid rgba(255,170,90,.4);
+    color:#ffd9b0; font-size:13.5px; text-align:left; white-space:pre-wrap;
+  }
+  .birth-banner{
+    align-self:center; text-align:center; padding:10px 22px;
+    border-radius:999px; font-weight:700; letter-spacing:.6px; font-size:14px;
+    background:linear-gradient(135deg, rgba(255,110,196,.25), rgba(120,115,245,.25));
+    border:1px solid rgba(255,255,255,.25);
+    animation:pop .3s ease-out;
+  }
+  /* typing indicator */
+  .typing .bubble{display:flex; gap:5px; padding:14px 16px}
+  .dot{width:7px; height:7px; border-radius:50%; background:var(--dim);
+       animation:blink 1.2s infinite}
+  .dot:nth-child(2){animation-delay:.2s}
+  .dot:nth-child(3){animation-delay:.4s}
+  @keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+  /* ---------- chips ---------- */
+  #chips{display:flex; gap:8px; flex-wrap:wrap; padding:6px 16px 0; min-height:0}
+  .chip{
+    background:rgba(255,255,255,.06); border:1px solid var(--border);
+    color:var(--txt); padding:8px 16px; border-radius:999px; cursor:pointer;
+    font-size:14px; font-family:inherit; transition:all .15s;
+  }
+  .chip:hover{background:linear-gradient(135deg,var(--user1),var(--user2));
+             border-color:transparent; transform:translateY(-1px)}
+  /* ---------- input ---------- */
+  #inputbar{
+    display:flex; gap:10px; padding:12px 14px;
+    border-top:1px solid var(--border); background:rgba(255,255,255,.03);
+  }
+  #msg{
+    flex:1; background:rgba(255,255,255,.06); border:1px solid var(--border);
+    color:var(--txt); border-radius:999px; padding:12px 18px;
+    font-size:15px; font-family:inherit; outline:none;
+    unicode-bidi:plaintext;
+  }
+  #msg:focus{border-color:rgba(154,107,255,.6)}
+  #msg::placeholder{color:var(--dim)}
+  #send{
+    width:46px; height:46px; border-radius:50%; border:none; cursor:pointer;
+    background:linear-gradient(135deg,var(--user1),var(--user2));
+    display:flex; align-items:center; justify-content:center; flex:none;
+    box-shadow:0 6px 18px rgba(106,92,255,.4); transition:transform .12s;
+  }
+  #send:hover{transform:scale(1.06)}
+  #send:disabled{opacity:.45; cursor:default; transform:none}
+  #send svg{width:20px; height:20px; fill:#fff}
+  .fade-in{animation:pop .2s ease-out}
+  /* ---------- first-run onboarding window ---------- */
+  .overlay{
+    position:fixed; inset:0; background:rgba(8,6,20,.74); z-index:50;
+    display:flex; align-items:center; justify-content:center;
+    backdrop-filter:blur(4px); padding:16px;
+  }
+  .modal{
+    width:100%; max-width:400px; max-height:92vh; overflow-y:auto;
+    background:linear-gradient(160deg,#2a1c48,#1a1440);
+    border:1px solid rgba(255,255,255,.13); border-radius:20px;
+    padding:24px 22px; box-shadow:0 24px 70px rgba(0,0,0,.6);
+    animation:pop .2s ease-out;
+  }
+  .ob-title{font-size:19px; font-weight:700; text-align:center}
+  .ob-sub{font-size:13px; color:var(--dim); text-align:center; margin:4px 0 16px}
+  .ob-gender{display:flex; gap:10px; margin-bottom:12px}
+  .ob-g{
+    flex:1; padding:12px 6px; border-radius:14px; cursor:pointer;
+    background:rgba(255,255,255,.06); border:1px solid var(--border);
+    color:var(--txt); font-size:14.5px; font-family:inherit; transition:all .15s;
+  }
+  .ob-g:hover{background:rgba(255,255,255,.12)}
+  .ob-g.on{color:#fff; font-weight:700; border-color:transparent}
+  .ob-g.on[data-g="girlfriend"]{background:linear-gradient(135deg,var(--girl1),var(--girl2))}
+  .ob-g.on[data-g="boyfriend"]{background:linear-gradient(135deg,var(--boy1),var(--boy2))}
+  .ob-input{
+    width:100%; background:rgba(255,255,255,.06); border:1px solid var(--border);
+    color:#fff; border-radius:12px; padding:11px 14px; font-size:16px;
+    font-family:inherit; outline:none; margin-bottom:10px;
+  }
+  .ob-input:focus{border-color:rgba(154,107,255,.65)}
+  .ob-input::placeholder{color:var(--dim)}
+  .ob-error{color:#ff6b6b; font-size:13px; text-align:center; margin-bottom:10px}
+  .ob-create{
+    width:100%; padding:13px; border:none; border-radius:14px; cursor:pointer;
+    background:linear-gradient(135deg,var(--girl1),var(--girl2));
+    color:#fff; font-size:15.5px; font-weight:700; font-family:inherit;
+    transition:transform .15s, opacity .15s;
+  }
+  .ob-create:not(:disabled):hover{transform:translateY(-1px)}
+  .ob-create:disabled{opacity:.4; cursor:default}
+  .ob-credit{font-size:10.5px; color:var(--dim); text-align:center;
+    margin-top:14px; opacity:.8}
+  /* ---------- creating-character wait screen ---------- */
+  .wait-box{text-align:center; animation:pop .25s ease-out; padding:20px}
+  .wait-heart{font-size:54px; display:inline-block; margin-bottom:16px;
+    animation:beat 1.15s ease-in-out infinite;
+    filter:drop-shadow(0 0 20px rgba(255,110,196,.6))}
+  @keyframes beat{
+    0%,100%{transform:scale(1)} 12%{transform:scale(1.18)}
+    24%{transform:scale(1)} 36%{transform:scale(1.12)} 48%{transform:scale(1)}
+  }
+  .wait-title{font-size:17px; font-weight:700; margin-bottom:8px}
+  .wait-status{font-size:13.5px; color:var(--dim); min-height:20px}
+  /* ---------- footer credit ---------- */
+  #credit{
+    font-size:10.5px; color:var(--dim); text-align:center;
+    padding:4px 0 6px; opacity:.75; flex:none;
+  }
+  /* ---------- mobile ---------- */
+  @media (max-width:600px){
+    body{padding:0}
+    .app{height:100vh; height:100dvh; max-width:none;
+      border-radius:0; border:none; box-shadow:none}
+    header{padding:10px 12px}
+    #chat{padding:14px 10px 6px}
+    .bubble{max-width:86%; font-size:15px; padding:9px 12px}
+    #inputbar{padding:8px 10px}
+    #msg{font-size:16px}   /* 16px stops iOS zooming in on focus */
+    #send{width:44px; height:44px}
+    .icon-btn{width:40px; height:40px}
+    #credit{padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+    .modal{padding:20px 16px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="avatar" id="avatar">E</div>
+    <div class="head-info">
+      <div class="head-name" id="headName">E.Box Partner</div>
+      <div class="head-status" id="headStatus">connecting…</div>
+    </div>
+    <div class="lang-badge" id="langBadge" style="display:none"></div>
+    <button class="icon-btn" id="soundBtn" title="sound on/off">🔔</button>
+  </header>
+
+  <div id="chat"></div>
+  <div id="chips"></div>
+
+  <div id="inputbar">
+    <input id="msg" type="text" autocomplete="off"
+           placeholder="Type a message… (commands: /help)">
+    <button id="send" title="send">
+      <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+    </button>
+  </div>
+  <div id="credit">Developed By SAM ❤️</div>
+</div>
+
+<!-- first-run onboarding window: all questions at once -->
+<div id="onboardOverlay" class="overlay" style="display:none">
+  <div class="modal">
+    <div class="ob-title">✦ Create your partner</div>
+    <div class="ob-sub">Someone is about to be born. Tell me a little:</div>
+    <div class="ob-gender">
+      <button type="button" class="ob-g" data-g="girlfriend"
+              id="obGirl">👩 Girlfriend</button>
+      <button type="button" class="ob-g" data-g="boyfriend"
+              id="obBoy">👨 Boyfriend</button>
+    </div>
+    <input id="obName" class="ob-input" type="text" autocomplete="off"
+           placeholder="Your name (needed)">
+    <input id="obAge" class="ob-input" type="text" autocomplete="off"
+           placeholder="Your age (optional)">
+    <input id="obCity" class="ob-input" type="text" autocomplete="off"
+           placeholder="Your city (optional, sets the country, time and distance)">
+    <input id="obLang" class="ob-input" type="text" autocomplete="off"
+           placeholder="Language (e.g. فارسی / English)">
+    <div class="ob-error" id="obError" style="display:none"></div>
+    <button class="ob-create" id="obCreate" disabled>✦ Bring them to life</button>
+    <div class="ob-credit">Developed By SAM ❤️</div>
+  </div>
+</div>
+
+<!-- creating-character wait screen -->
+<div id="waitOverlay" class="overlay" style="display:none">
+  <div class="wait-box">
+    <div class="wait-heart">❤️</div>
+    <div class="wait-title" id="waitTitle">Creating your partner…</div>
+    <div class="wait-status" id="waitStatus"></div>
+    <div class="ob-credit">Developed By SAM ❤️</div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const chatEl = $("#chat"), inputEl = $("#msg"), sendBtn = $("#send"),
+      chipsEl = $("#chips");
+
+let state = null, busy = false;
+let soundOn = localStorage.getItem("ebox_sound") !== "off";
+let audioCtx = null;
+
+/* ---------- sounds (Web Audio, no files needed) ---------- */
+function ctx(){ if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==="suspended") audioCtx.resume(); return audioCtx; }
+function tone(freq, t0, dur, vol=0.12, type="sine"){
+  const c = ctx(), o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, c.currentTime + t0);
+  g.gain.exponentialRampToValueAtTime(vol, c.currentTime + t0 + 0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + t0 + dur);
+  o.connect(g); g.connect(c.destination);
+  o.start(c.currentTime + t0); o.stop(c.currentTime + t0 + dur + 0.05);
+}
+function playSend(){ if(!soundOn) return; try{ tone(880, 0, 0.09, 0.08); }catch(e){} }
+function playRecv(){ if(!soundOn) return;
+  try{ tone(523.25, 0, 0.12, 0.09); tone(659.25, 0.11, 0.16, 0.09); }catch(e){} }
+function refreshSoundBtn(){ $("#soundBtn").textContent = soundOn ? "🔔" : "🔕"; }
+$("#soundBtn").onclick = () => {
+  soundOn = !soundOn; localStorage.setItem("ebox_sound", soundOn?"on":"off");
+  refreshSoundBtn(); if(soundOn){ ctx(); playRecv(); }
+};
+refreshSoundBtn();
+
+/* ---------- rendering ---------- */
+function initial(name){ return (name||"E").trim().charAt(0).toUpperCase(); }
+
+function renderHeader(s){
+  if(!s) return;
+  const av = $("#avatar");
+  av.textContent = s.born ? initial(s.name) : "E";
+  av.className = "avatar" + (s.born ? " " + s.gender : "");
+  $("#headName").textContent = s.born ? s.name : "E.Box Partner";
+  const parts = [];
+  if(s.born){
+    parts.push(s.mood || "");
+    if(s.stage) parts.push(s.stage);
+    parts.push("trust " + Math.round((s.trust||0)*100) + "%");
+  } else {
+    parts.push("first run, let's meet");
+  }
+  $("#headStatus").textContent = parts.join(" · ");
+  const lb = $("#langBadge");
+  if(s.language){ lb.style.display=""; lb.textContent = s.language; }
+  else lb.style.display = "none";
+}
+
+function avatarFor(){
+  const a = document.createElement("div");
+  a.className = "avatar sm" + (state && state.born ? " " + state.gender : "");
+  a.textContent = state && state.born ? initial(state.name) : "E";
+  return a;
+}
+
+function addBubble(text, kind, role){
+  if(!text) return null;
+  const row = document.createElement("div");
+  if(kind === "system" || kind === "question"){
+    row.className = "row msg-sys fade-in";
+    const b = document.createElement("div"); b.className = "bubble";
+    b.textContent = text; row.appendChild(b);
+  } else if(kind === "crisis"){
+    row.className = "row msg-sys msg-crisis fade-in";
+    const b = document.createElement("div"); b.className = "bubble";
+    b.textContent = text; row.appendChild(b);
+  } else if(role === "user"){
+    row.className = "row user fade-in";
+    const b = document.createElement("div"); b.className = "bubble";
+    b.dir = "auto"; b.textContent = text; row.appendChild(b);
+  } else {
+    row.className = "row partner fade-in";
+    row.appendChild(avatarFor());
+    const b = document.createElement("div"); b.className = "bubble";
+    b.dir = "auto"; b.textContent = text; row.appendChild(b);
+  }
+  chatEl.appendChild(row); scrollDown();
+  return row;
+}
+
+function addBirthBanner(name, age, gender){
+  const d = document.createElement("div");
+  d.className = "birth-banner";
+  d.textContent = "✦ " + name.toUpperCase() + " IS BORN ✦  (age " + age +
+                  ", your " + gender + ")";
+  chatEl.appendChild(d); scrollDown();
+}
+
+let typingRow = null;
+function setTyping(on){
+  if(on && !typingRow){
+    typingRow = document.createElement("div");
+    typingRow.className = "row partner typing";
+    typingRow.appendChild(avatarFor());
+    const b = document.createElement("div"); b.className = "bubble";
+    b.innerHTML = '<span class="dot"></span><span class="dot"></span><span class="dot"></span>';
+    typingRow.appendChild(b);
+    chatEl.appendChild(typingRow); scrollDown();
+  } else if(!on && typingRow){
+    typingRow.remove(); typingRow = null;
+  }
+}
+
+function setChips(options){
+  chipsEl.innerHTML = "";
+  (options||[]).forEach(opt => {
+    const c = document.createElement("button");
+    c.className = "chip"; c.textContent = opt;
+    c.onclick = () => { ctx(); send(opt); };
+    chipsEl.appendChild(c);
+  });
+}
+
+function scrollDown(){ chatEl.scrollTop = chatEl.scrollHeight; }
+
+/* ---------- API ---------- */
+async function getJSON(url){
+  const r = await fetch(url); if(!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+async function postJSON(url, body){
+  const r = await fetch(url, {method:"POST", headers:{"Content-Type":"application/json"},
+                              body: JSON.stringify(body)});
+  if(!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+
+/* ---------- realistic delivery ---------- */
+const sleep = ms => new Promise(res => setTimeout(res, ms));
+async function deliverBurst(msgs){
+  for(let i = 0; i < msgs.length; i++){
+    if(i > 0){
+      // Real people don't double-text instantly: show the typing dots,
+      // then pause roughly as long as typing that message would take.
+      setTyping(true);
+      const pause = Math.min(2600, Math.max(900, msgs[i].length * 28)) +
+                    Math.random() * 500;
+      await sleep(pause);
+      setTyping(false);
+    }
+    addBubble(msgs[i], "normal", "assistant");
+    playRecv();
+  }
+}
+
+/* ---------- send ---------- */
+async function send(text){
+  text = (text||"").trim();
+  if(!text || busy) return;
+  busy = true; sendBtn.disabled = true; inputEl.value = "";
+  addBubble(text, "normal", "user"); playSend(); setChips([]);
+  setTyping(true);
+  try{
+    const r = await postJSON("/api/chat", {text});
+    setTyping(false);
+    state = r.state; renderHeader(state);   // update early: avatar, header
+    if(!state.born && r.kind !== "terminated"){
+      // the server was reset while this page was open: never drop
+      // onboarding pick-chips into the chat — re-open the create window
+      chatEl.innerHTML = ""; chipsEl.innerHTML = "";
+      showOnboarding();
+      return;
+    }
+    if(r.kind === "birth"){
+      addBirthBanner(r.born_name, r.born_age, r.born_gender);
+      addBubble(r.reply, "normal", "assistant");
+      playRecv();
+    } else if(r.kind === "terminated"){
+      chatEl.innerHTML = ""; chipsEl.innerHTML = "";
+      addBubble(r.reply, "system", "assistant");
+      playRecv();
+      showOnboarding();   // fresh first-run window again
+    } else if(r.kind === "normal" && Array.isArray(r.messages) &&
+                r.messages.length){
+      await deliverBurst(r.messages);
+    } else {
+      addBubble(r.reply, r.kind === "question" ? "system" : r.kind, "assistant");
+      if(r.kind !== "crisis") playRecv();
+    }
+  }catch(e){
+    setTyping(false);
+    addBubble("Connection error: " + e.message +
+              ". Is the server window still open?", "system", "assistant");
+  }finally{
+    busy = false; sendBtn.disabled = inputEl.disabled;
+    if(!inputEl.disabled) inputEl.focus();
+  }
+}
+
+sendBtn.onclick = () => { ctx(); send(inputEl.value); };
+inputEl.addEventListener("keydown", e => {
+  if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); ctx(); send(inputEl.value); }
+});
+
+/* ---------- first-run onboarding window ---------- */
+const obOverlay = $("#onboardOverlay"), waitOverlay = $("#waitOverlay"),
+      obGirl = $("#obGirl"), obBoy = $("#obBoy"), obName = $("#obName"),
+      obAge = $("#obAge"), obCity = $("#obCity"), obLang = $("#obLang"),
+      obError = $("#obError"), obCreate = $("#obCreate"),
+      waitTitle = $("#waitTitle"), waitStatus = $("#waitStatus");
+let obGender = "", waitTimer = null;
+
+function lockChat(on){
+  inputEl.disabled = on; sendBtn.disabled = on;
+  inputEl.placeholder = on ? "Create your partner first ✦"
+                           : "Type a message… (commands: /help)";
+}
+
+function showOnboarding(){
+  obGender = ""; obError.style.display = "none";
+  obGirl.classList.remove("on"); obBoy.classList.remove("on");
+  obCreate.disabled = true;
+  obOverlay.style.display = "flex";
+  lockChat(true);
+  setChips([]);   // never leave pick-chips sitting in the chat
+  setTimeout(() => obName.focus(), 80);
+}
+
+function pickGender(g){
+  obGender = g;
+  obGirl.classList.toggle("on", g === "girlfriend");
+  obBoy.classList.toggle("on", g === "boyfriend");
+  obCreate.disabled = false;
+  obError.style.display = "none";
+}
+obGirl.onclick = () => pickGender("girlfriend");
+obBoy.onclick = () => pickGender("boyfriend");
+
+const WAIT_LINES = ["Choosing the perfect name…",
+                    "Weaving a story and a heart…",
+                    "Learning about you…",
+                    "Almost there, stay with me…"];
+
+function startWaiting(gender){
+  waitTitle.textContent = "Your " + gender + " is being created…";
+  let i = 0;
+  waitStatus.textContent = WAIT_LINES[0];
+  waitTimer = setInterval(() => {
+    i = (i + 1) % WAIT_LINES.length;
+    waitStatus.textContent = WAIT_LINES[i];
+  }, 2600);
+  obOverlay.style.display = "none";
+  waitOverlay.style.display = "flex";
+}
+function stopWaiting(){
+  if(waitTimer){ clearInterval(waitTimer); waitTimer = null; }
+  waitOverlay.style.display = "none";
+}
+
+obCreate.onclick = async () => {
+  if(!obGender || obCreate.disabled) return;
+  obCreate.disabled = true;
+  obError.style.display = "none";
+  startWaiting(obGender);
+  try{
+    const r = await postJSON("/api/onboard", {
+      gender: obGender,
+      user_name: obName.value.trim(),
+      user_age: obAge.value.trim(),
+      city: obCity.value.trim(),
+      language: obLang.value.trim()});
+    stopWaiting();
+    if(r.error){
+      obError.textContent = r.error;
+      obError.style.display = "";
+      obCreate.disabled = false;
+      obOverlay.style.display = "flex";
+      return;
+    }
+    state = r.state; renderHeader(state);
+    lockChat(false);
+    addBirthBanner(r.born_name, r.born_age, r.born_gender);
+    addBubble(r.reply, "normal", "assistant");
+    playRecv();
+    inputEl.focus();
+  }catch(e){
+    stopWaiting();
+    obError.textContent = "Could not reach the server: " + e.message;
+    obError.style.display = "";
+    obCreate.disabled = false;
+    obOverlay.style.display = "flex";
+  }
+};
+
+/* ---------- init ---------- */
+(async function init(){
+  try{
+    for(let i = 0; ; i++){   // the server may still be booting: retry a few times
+      try{ state = await getJSON("/api/state"); break; }
+      catch(err){ if(i >= 3) throw err; await sleep(1200); }
+    }
+    renderHeader(state);
+    (state.history||[]).forEach(m =>
+      addBubble(m.content, "normal", m.role));
+    if(!state.born){
+      showOnboarding();
+    } else if(state.awaiting_language){
+      addBubble("What language should your partner speak with you? " +
+                "(e.g. فارسی / Persian, English)", "system", "assistant");
+      setChips(["فارسی", "English"]);
+    }
+  }catch(e){
+    addBubble("Could not reach the server: " + e.message, "system", "assistant");
+  }
+  inputEl.focus();
+})();
+</script>
+</body>
+</html>
